@@ -15,9 +15,10 @@ import {
 
 /**
  * Run axe against WCAG 2.1 A and AA and expect no violations. Two rules are
- * off until BACKLOG #18 is done. `color-contrast` fails on the theme's grey
- * text and the footer. `meta-viewport` fails on `maximum-scale=1`, which
- * index.html sets so that iOS doesn't zoom into 14px inputs.
+ * off until the colors and inputs are fixed. `color-contrast` fails on the
+ * theme's grey text and the footer. `meta-viewport` fails on
+ * `maximum-scale=1`, which index.html sets so that iOS doesn't zoom into 14px
+ * inputs.
  */
 const expectNoViolations = async (page: Page) => {
   await waitForAnimations(page);

@@ -83,7 +83,7 @@ Scans are gated by Cloudflare Turnstile: `useTurnstile` (`@hooks`) runs an invis
 
 ### Accessibility
 
-An element that acts as a button but isn't one, such as an antd `Card` or `Tag`, spreads `buttonProps(onPress)` from `@utils` to get a button role, a Tab stop and Enter and Space keys. A toggle also sets `aria-pressed`. Underlined text links that do something are `TextButton` from `@components`. Give every icon-only button an `aria-label`. `src/i18n.ts` keeps `<html lang>` in step with the app language. `e2e/a11y.spec.ts` runs axe against WCAG 2.1 A and AA, with `color-contrast` and `meta-viewport` off until BACKLOG #18 is done. E2E tests find mapping cards with `mappingCard` and payer toggles with `payerToggle` by role.
+An element that acts as a button but isn't one, such as an antd `Card` or `Tag`, spreads `buttonProps(onPress)` from `@utils` to get a button role, a Tab stop and Enter and Space keys. A toggle also sets `aria-pressed`. Underlined text links that do something are `TextButton` from `@components`. Give every icon-only button an `aria-label`. `src/i18n.ts` keeps `<html lang>` in step with the app language. `e2e/a11y.spec.ts` runs axe against WCAG 2.1 A and AA, with `color-contrast` and `meta-viewport` off until the theme's grey text and the footer pass contrast and the inputs are 16px, so `maximum-scale=1` can leave `index.html`. E2E tests find mapping cards with `mappingCard` and payer toggles with `payerToggle` by role.
 
 ### Theming
 
