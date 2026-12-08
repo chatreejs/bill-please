@@ -44,7 +44,7 @@ test('button is disabled when the scan service is down', async ({
   receiptApi,
 }) => {
   receiptApi.setHealthy(false);
-  await page.goto('/');
+  await page.goto('/bill');
   await expect(addFromBill(page)).toBeDisabled();
 });
 
@@ -54,7 +54,7 @@ test('button waits while the AI is busy and turns on without a reload', async ({
 }) => {
   receiptApi.setHealthy(true);
   receiptApi.setBusy(true);
-  await page.goto('/');
+  await page.goto('/bill');
   await expect(addFromBill(page)).toBeDisabled();
   // Phones open the tooltip on tap. The disabled button has pointer-events: none,
   // so the tap reaches the wrapper that holds the tooltip
@@ -74,7 +74,7 @@ test('button turns off while the OCR or LLM is down and back on without a reload
 }) => {
   receiptApi.setHealthy(true);
   receiptApi.setAvailable(false);
-  await page.goto('/');
+  await page.goto('/bill');
   await expect(addFromBill(page)).toBeDisabled();
   await page.getByTestId('add-from-bill-target').tap();
   await expect(
@@ -88,7 +88,7 @@ test('button turns off while the OCR or LLM is down and back on without a reload
 test.describe('with the scan service up', () => {
   test.beforeEach(async ({ page, receiptApi }) => {
     receiptApi.setHealthy(true);
-    await page.goto('/');
+    await page.goto('/bill');
     await expect(addFromBill(page)).toBeEnabled();
   });
 

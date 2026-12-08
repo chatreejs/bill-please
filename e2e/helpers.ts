@@ -37,6 +37,11 @@ export const openTab = async (page: Page, tab: 'Item' | 'Payer') => {
 
 export const addItem = async (page: Page, item: ItemInput) => {
   await openTab(page, 'Item');
+  await addItemHere(page, item);
+};
+
+/** Add an item with the item table on the current page, without a tab */
+export const addItemHere = async (page: Page, item: ItemInput) => {
   await page.getByRole('button', { name: 'Add item' }).click();
   const modal = page.getByRole('dialog', { name: 'Add new item' });
   await modal.getByLabel('Item name').fill(item.name);
@@ -60,6 +65,11 @@ export const addItem = async (page: Page, item: ItemInput) => {
 
 export const addPayer = async (page: Page, payer: PayerInput) => {
   await openTab(page, 'Payer');
+  await addPayerHere(page, payer);
+};
+
+/** Add a payer with the payer table on the current page, without a tab */
+export const addPayerHere = async (page: Page, payer: PayerInput) => {
   await page.getByRole('button', { name: 'Add payer' }).click();
   const modal = page.getByRole('dialog', { name: 'Add new payer' });
   await modal.getByLabel('Payer name').fill(payer.name);
@@ -173,7 +183,7 @@ export const buildBill = async (
   items: ItemInput[],
   payers: PayerInput[],
 ) => {
-  await page.goto('/');
+  await page.goto('/bill');
   for (const item of items) await addItem(page, item);
   for (const payer of payers) await addPayer(page, payer);
   await goToMapping(page);

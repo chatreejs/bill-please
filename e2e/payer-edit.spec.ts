@@ -13,7 +13,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 });
 
 test('requires a payer name', async ({ page }) => {
@@ -42,7 +42,7 @@ test('a renamed payer keeps their assignment', async ({ page }) => {
     [{ name: 'Pizza', price: 300 }],
     [{ name: 'Alice' }, { name: 'Bob' }],
   );
-  await page.goto('/');
+  await page.goto('/bill');
   const modal = await openEditPayer(page, 'Alice');
   await modal.getByLabel('Payer name').fill('Alicia');
   await modal.getByRole('button', { name: 'Save' }).click();
@@ -78,7 +78,7 @@ test('removing one of several friends keeps the others', async ({ page }) => {
     [{ name: 'Pizza', price: 300 }],
     [{ name: 'Alice', friends: ['Dave', 'Erin'] }],
   );
-  await page.goto('/');
+  await page.goto('/bill');
   const modal = await openEditPayer(page, 'Alice');
   const friendRow = modal
     .locator('.ant-flex')
@@ -103,7 +103,7 @@ test('adding a friend to an assigned payer does not auto-assign them', async ({
   page,
 }) => {
   await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
-  await page.goto('/');
+  await page.goto('/bill');
   const modal = await openEditPayer(page, 'Alice');
   await modal.getByLabel('a friend came with').check();
   await modal.getByRole('button', { name: 'Add friend' }).click();

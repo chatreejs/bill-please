@@ -10,3 +10,4 @@ export * from './language';
 export * from './payer';
 export * from './payment';
 export * from './receipt';
+export * from './settlement';

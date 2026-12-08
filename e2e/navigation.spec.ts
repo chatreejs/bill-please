@@ -14,7 +14,7 @@ const backButton = (page: import('@playwright/test').Page) =>
 
 test.describe('Next button', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
   });
 
   test('is disabled with no items and no payers', async ({ page }) => {
@@ -32,23 +32,37 @@ test.describe('Next button', () => {
   });
 });
 
-test('back button walks result → mapping → home', async ({ page }) => {
+test('back button walks result → mapping → bill → menu', async ({ page }) => {
   await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
   await goToResult(page);
 
   await backButton(page).click();
   await expect(page).toHaveURL(/\/mapping$/);
   await backButton(page).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(backButton(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/bill$/);
   // The bill is still there
   await expect(tableRow(page, 'Pizza')).toHaveCount(1);
+  await backButton(page).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(backButton(page)).toHaveCount(0);
 });
 
-test('unknown paths redirect home', async ({ page }) => {
+test('unknown paths redirect to the menu', async ({ page }) => {
   await page.goto('/does-not-exist');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('button', { name: 'Add item' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'How did your group pay?' }),
+  ).toBeVisible();
+});
+
+test('the menu opens the bill and offers to continue it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Split a bill/ }).click();
+  await expect(page).toHaveURL(/\/bill$/);
+  await addItem(page, { name: 'Pizza', price: 300 });
+  await backButton(page).click();
+  await page.getByRole('button', { name: /^Continue:/ }).click();
+  await expect(tableRow(page, 'Pizza')).toHaveCount(1);
 });
 
 for (const [link, path] of [
@@ -58,12 +72,12 @@ for (const [link, path] of [
   test(`footer ${link} link opens ${path} and back returns`, async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await page.getByRole('link', { name: link }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole('heading', { level: 3 })).toBeVisible();
     await backButton(page).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/bill$/);
   });
 }
 
@@ -83,14 +97,14 @@ test('the whole bill survives a reload on the result page', async ({
 
 test.describe('clear bill', () => {
   test('is hidden on an empty bill', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await expect(
       page.getByRole('button', { name: 'Clear bill data' }),
     ).toHaveCount(0);
   });
 
   test('cancel keeps the data', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await addItem(page, { name: 'Pizza', price: 300 });
     await addPayer(page, { name: 'Alice' });
     await page.getByRole('button', { name: 'Clear bill data' }).click();
@@ -108,7 +122,7 @@ test.describe('clear bill', () => {
 
   test('clears items, payers and assignments', async ({ page }) => {
     await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
-    await page.goto('/');
+    await page.goto('/bill');
     await page.getByRole('button', { name: 'Clear bill data' }).click();
     await page
       .getByRole('tooltip')

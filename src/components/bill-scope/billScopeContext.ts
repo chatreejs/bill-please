@@ -7,8 +7,9 @@ import { IBillState } from '@interfaces';
 
 /**
  * The bill that the item, payer and mapping components work on. Outside a
- * BillScopeProvider it is the single bill in the `bill` slice. A provider
- * can give them another bill, so the same components edit it.
+ * BillScopeProvider it is the single bill in the `bill` slice. Net
+ * Settlement provides one bill of the party instead, so the same components
+ * edit it.
  */
 export interface IBillScope {
   bill: IBillState;

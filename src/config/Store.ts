@@ -2,7 +2,7 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { createMigrate, persistReducer, persistStore } from 'redux-persist';
 import storage from 'redux-persist/es/storage';
 
-import { appReducer, billReducer } from '@slices';
+import { appReducer, billReducer, settlementReducer } from '@slices';
 import { migrations } from './migrations';
 
 const persistConfig = {
@@ -15,6 +15,10 @@ const persistConfig = {
 const rootReducer = combineReducers({
   bill: billReducer,
   app: appReducer,
+  // A store saved before Net Settlement has no `settlement` key, and the
+  // default reconciler then keeps this slice's initial state, so it needs no
+  // migration
+  settlement: settlementReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

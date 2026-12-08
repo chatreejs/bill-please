@@ -14,7 +14,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await addItem(page, { name: 'Pizza', price: 300 });
   await addItem(page, { name: 'Salad', price: 120 });
   await addItem(page, { name: 'Soda', price: 40 });
@@ -67,7 +67,7 @@ test('a deleted item drops out of the result', async ({ page }) => {
   }
 
   // Go back and delete an already-mapped item
-  await page.goto('/');
+  await page.goto('/bill');
   await tableRow(page, 'Pizza').click();
   await page
     .getByRole('dialog', { name: 'Edit item' })

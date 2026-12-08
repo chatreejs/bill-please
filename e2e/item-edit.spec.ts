@@ -11,7 +11,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 });
 
 test('shows unit price × quantity in the table', async ({ page }) => {
@@ -161,7 +161,7 @@ test('editing a mapped item updates the result', async ({ page }) => {
     [{ name: 'Pizza', price: 300 }],
     [{ name: 'Alice' }, { name: 'Bob' }],
   );
-  await page.goto('/');
+  await page.goto('/bill');
   const modal = await openEditItem(page, 'Pizza');
   await modal.getByLabel(/Unit Price/).fill('500');
   await modal.getByRole('button', { name: 'Save' }).click();

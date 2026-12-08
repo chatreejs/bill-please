@@ -31,26 +31,43 @@ Bill Please is a mobile-first PWA (max-width 420px) that splits restaurant bills
 
 ### Data flow
 
-The app has three pages connected by a linear flow:
+The app opens on **`/` (Menu)**, which offers two flows and lists the bill or party in progress to continue. **Split a bill** is three pages connected by a linear flow:
 
-1. **`/` (Home)** — User enters a bill title, adds items (`IBillItem`) and payers (`IPayer`) via tabbed tables. `CurrencySettings` here sets the base currency and exchange rates.
+1. **`/bill` (Home)** — User enters a bill title, adds items (`IBillItem`) and payers (`IPayer`) via tabbed tables. `CurrencySettings` here sets the base currency and exchange rates.
 2. **`/mapping` (BillItemMapping)** — User assigns which payers split each item (`IBillItemMapping`).
 3. **`/result` (Result)** — Computes per-payer expenses and shows totals, breakdown, and payment options. A display-currency `Select` appears when exchange rates exist.
 
-Routes are defined in `src/config/routes.tsx`; unknown paths redirect to `/`.
+**Net Settlement**, called "Split many bills" (หารหลายบิล) in the UI and tagged New, settles several bills, each paid by a different payer, in the fewest transfers:
+
+1. **`/settlement` (Party)** — The party's title, `CurrencySettings`, a Payers tab (the payer table, friends included) and a Bills tab listing each bill with who paid it, its total and how many items are split. "Settle up" turns on when `canSettle` holds: 2 payers or more, every bill with a payer and every item split, and a rate for every bill's currency.
+2. **`/settlement/bills/:billId` (SettlementBill)** — The bill's currency, who paid it (one payer, never a friend, from a searchable dropdown) and its items, with the item table and "Add from bill".
+3. **`/settlement/bills/:billId/assign` (SettlementBillMapping)** — The mapping page on this bill, with the bill's steps as its header.
+4. **`/settlement/result` (SettlementResult)** — The ticket layout of the Result page (`Ticket` in `@components`): the total with subtotal, service charge and VAT, the transfers, then `PayerSettlementList`, an open section per payer like `ExpenseList` with their items on each bill (S and V per item), their friends' items, their share, the bills they paid and their transfers. Each payer who gets money back has "Add how X gets paid": the shared `PaymentModal` and `PaymentDetails` (see Payment), kept per payer in `settlement.payments`. The QR has no amount, since several payers may send different amounts. It shares as an image like `/result`, and `ShareBill` names the file after the party. The UI says "payer" (คนจ่าย), never "member".
+
+Routes are defined in `src/config/routes.tsx`; unknown paths redirect to `/`. `BackButton` goes to each page's parent in its flow (`getParentRoute`) and back in history elsewhere. E2E tests open the single bill with `page.goto('/bill')`.
 
 ### State management
 
-Redux Toolkit + `redux-persist` (key `bp-store`, localStorage). Two slices:
+Redux Toolkit + `redux-persist` (key `bp-store`, localStorage). Three slices:
 
 - **`bill`** — title, items (`IBillItem[]`), payers (`IPayer[]`), itemMapping (`IBillItemMapping[]`). Payers support a `friend` array (sub-payers); removing a payer also cleans their friends from `itemMapping`.
 - **`app`** — vatPercentage (default 7%), mainCurrency, displayCurrency, exchangeRates (`ICurrencyExchangeRate[]`). Setting `mainCurrency` resets displayCurrency and clears exchange rates. `addExchangeRate` ignores a rate for `mainCurrency`, and `CurrencySettings` closes its add rate form when the base currency changes (#71).
 
+- **`settlement`** — the Net Settlement party: title, payers (shared by every bill) and bills (`ISettlementBill`: title, currency, `paidBy`, items, itemMapping). `payments` (optional, by payer id) keeps how each payer gets paid; `setPayerPayment` and `removePayerPayment` change it, and removing a payer drops theirs. `applyToSettlementBill` runs a `bill` slice action on one bill, and `applyToSettlementPayers` runs a payer action on the payers and every bill's mappings, so a party bill behaves like the single bill. A store saved before this slice has no `settlement` key and rehydrates with the initial state, so it needs no migration.
+
 `RootState` and `AppDispatch` are exported from `@config`.
+
+### Bill scope
+
+`ItemTable`, `ItemListModal`, `PayerTable`, `PayerListModal`, `BillItemMapping`, `BillItemMappingModal` and `ItemPriceLine` read and change their bill through `useBillScope()` (`@components`), never `state.bill`. Outside a `BillScopeProvider` it is the `bill` slice with `mainCurrency`. The settlement pages provide `useSettlementBillScope(billId)`, which sends payer actions to `applyToSettlementPayers` and the rest to `applyToSettlementBill`, and gives the bill's own currency.
 
 ### Currency / exchange rates
 
 `mainCurrency` is the bill's base currency. Users add exchange rates (1 main = N target, `ICurrencyExchangeRate`) via `CurrencySettings` on Home. All amounts are computed and stored in `mainCurrency`. On the Result page a `conversionRate` multiplier is derived from the selected `displayCurrency` (1 when it equals `mainCurrency`) and, with a `currencySymbol`, is threaded down as props through `ExpenseList` → `ExpenseItemList`, which format display values via a local `fmt` helper (`symbol + currencyFormat(amount * conversionRate)`). Supported currencies are the fixed `CURRENCIES` array in `@enums/currency.ts`; use `getCurrencySymbol(code)` for the symbol.
+
+### Settlement calculation
+
+`calculateSettlement` (`@utils/settlement.util.ts`) runs `calculateExpenses` on each bill, so a friend's share counts in their payer's, converts it to `mainCurrency` with `getRateToMain` (1 main = rate × target, so a bill amount is divided by the rate), and nets what each payer paid against their share. `settleBalances` then has the biggest debtor pay the biggest creditor, in cents, until one side runs out, which takes at most one transfer fewer than the payers. It also adds up the service charge and VAT in the main currency. A bill whose currency has no rate is left out and listed in `missingRates`. `getPastelColor` (`colors.util.ts`) gives the light tint and deep shade of an antd preset color, for avatars and amounts. Transfers have no paid ticks and the result has no "copy as text": both were decided against.
 
 ### Expense calculation
 
@@ -79,7 +96,7 @@ Scans are gated by Cloudflare Turnstile: `useTurnstile` (`@hooks`) runs an invis
 
 ### Payment methods
 
-The Result page uses the payment components in `@components/payment`. `PaymentDetails` shows an "Add how you get paid" button, or the saved `IPayment` (a PromptPay ID or a bank account, digits only) as a PromptPay QR or a bank and account number with a copy button, with Change and Remove. `PaymentModal` adds or changes it, with a PromptPay or Bank account switch. A PromptPay ID must have 10 (phone), 13 (national ID) or 15 (e-wallet) digits, the lengths `promptpay-qr` tells apart. `ShareBill` leaves `.payment-action` (add, change, remove) out of the image. `Payment` on the Result page keeps one `IPayment` on the device under the localStorage key `payment`; it moves the old form's `promptPayId` or `bankAccount` keys over once (PromptPay first) and deletes them. Analytics sends `payment_saved` and `payment_removed` with the mode and method. Banks come from `src/config/banks.json`: each has an `id`, a Bank of Thailand `code`, `name` per language, an `icon` (logos are in `public/banks/{id}.png`, taken from the ISC-licensed `thai-banks-logo` package, except CLICX's and SMED's, which are their App Store icons, and precached by the PWA), a fallback badge `color`, and `minDigits` / `maxDigits`. Every bank shares `accountNumberMask` (`XXX-X-XXXXX-XXXXXXX`, each `X` one digit), so the box takes digits only and stops at 19 characters. `@utils/bank.util.ts` formats the number into the mask, and `isValidAccountNumber` checks the digit count against the bank's range. The form checks the number on blur and again when the bank changes, and shows `numberFormatError`. Analytics never gets the PromptPay ID or the account number.
+Both results use the same payment components in `@components/payment`. `PaymentDetails` shows an "Add how you get paid" button, or the saved `IPayment` (a PromptPay ID or a bank account, digits only) as a PromptPay QR or a bank and account number with a copy button, with Change and Remove. `PaymentModal` adds or changes it, with a PromptPay or Bank account switch. A PromptPay ID must have 10 (phone), 13 (national ID) or 15 (e-wallet) digits, the lengths `promptpay-qr` tells apart. `ShareBill` leaves `.payment-action` (add, change, remove) out of the image. `Payment` on the Result page keeps one `IPayment` on the device under the localStorage key `payment`; it moves the old form's `promptPayId` or `bankAccount` keys over once (PromptPay first) and deletes them. Net Settlement keeps one per payer in its slice. Analytics sends `payment_saved` and `payment_removed` with the mode and method. Banks come from `src/config/banks.json`: each has an `id`, a Bank of Thailand `code`, `name` per language, an `icon` (logos are in `public/banks/{id}.png`, taken from the ISC-licensed `thai-banks-logo` package, except CLICX's and SMED's, which are their App Store icons, and precached by the PWA), a fallback badge `color`, and `minDigits` / `maxDigits`. Every bank shares `accountNumberMask` (`XXX-X-XXXXX-XXXXXXX`, each `X` one digit), so the box takes digits only and stops at 19 characters. `@utils/bank.util.ts` formats the number into the mask, and `isValidAccountNumber` checks the digit count against the bank's range. The form checks the number on blur and again when the bank changes, and shows `numberFormatError`. Analytics never gets the PromptPay ID or the account number.
 
 ### Accessibility
 

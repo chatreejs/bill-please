@@ -1,5 +1,10 @@
 export { default as BillItemMapping } from './bill-item-mapping/BillItemMapping';
 export { default as Home } from './home/Home';
+export { default as Menu } from './menu/Menu';
 export { default as Privacy } from './privacy/Privacy';
 export { default as Result } from './result/Result';
+export { default as Party } from './settlement/Party';
+export { default as SettlementBill } from './settlement/SettlementBill';
+export { default as SettlementBillMapping } from './settlement/SettlementBillMapping';
+export { default as SettlementResult } from './settlement/SettlementResult';
 export { default as Tos } from './tos/Tos';

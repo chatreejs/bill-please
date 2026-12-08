@@ -44,7 +44,7 @@ interface Props {
 
 /**
  * Adds or changes where someone gets paid, as a PromptPay ID or a bank
- * account.
+ * account. Split a bill and Net Settlement both use it.
  */
 const PaymentModal: React.FC<Props> = ({
   open,

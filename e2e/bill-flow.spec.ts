@@ -11,7 +11,7 @@ import {
 } from './helpers';
 
 test('splits a bill from items to result', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 
   await addItem(page, { name: 'Pizza', price: 300 });
   await addPayer(page, { name: 'Alice' });

@@ -60,7 +60,7 @@ const setup = async (page: Page, mode: Mode, scriptLoads = true) => {
       ? route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE })
       : route.abort(),
   );
-  await page.goto('/');
+  await page.goto('/bill');
 };
 
 const addFromBill = (page: Page) =>

@@ -11,7 +11,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 });
 
 test('splits an uneven amount three ways to 2 decimals', async ({ page }) => {

@@ -13,7 +13,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 });
 
 test.describe('payer delete', () => {
@@ -63,7 +63,7 @@ test.describe('payer delete', () => {
     await goToMapping(page);
     await assignItem(page, 'Pizza', 'all');
 
-    await page.goto('/');
+    await page.goto('/bill');
     await openTab(page, 'Payer');
     await tableRow(page, 'Carol').click();
     await page
@@ -132,7 +132,7 @@ test.describe('payer with friend', () => {
     await goToMapping(page);
     await assignItem(page, 'Pizza', 'all');
 
-    await page.goto('/');
+    await page.goto('/bill');
     await openTab(page, 'Payer');
     await tableRow(page, 'Alice').click();
     const modal = page.getByRole('dialog', { name: 'Edit payer' });
@@ -156,7 +156,7 @@ test.describe('payer with friend', () => {
     await goToMapping(page);
     await assignItem(page, 'Pizza', 'all');
 
-    await page.goto('/');
+    await page.goto('/bill');
     await openTab(page, 'Payer');
     await tableRow(page, 'Alice').click();
     await page

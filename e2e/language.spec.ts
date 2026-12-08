@@ -11,7 +11,7 @@ const th = JSON.parse(
 const thAddItem = th.home.itemList.button.add;
 
 test('switches to Thai and remembers it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await page.getByText('English (US)').click();
   await page.getByRole('menuitem', { name: 'ภาษาไทย' }).click();
 
@@ -33,7 +33,7 @@ test.describe('with a Thai browser', () => {
   test.use({ locale: 'th-TH' });
 
   test('starts in Thai', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await expect(
       page.getByRole('button', { name: new RegExp(`${thAddItem}$`) }),
     ).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('with an unsupported browser language', () => {
   test.use({ locale: 'fr-FR' });
 
   test('falls back to English', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await expect(page.getByRole('button', { name: 'Add item' })).toBeVisible();
   });
 });

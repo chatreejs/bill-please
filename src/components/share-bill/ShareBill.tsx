@@ -6,6 +6,7 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { useTranslation } from 'react-i18next';
 import { shareOnMobile } from 'react-mobile-share';
 import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 import { RootState } from '@config';
 import { downloadFile, trackError, trackEvent } from '@utils';
@@ -59,7 +60,13 @@ interface Props {
 
 const ShareBill: React.FC<Props> = ({ show, elementRef }) => {
   const { t } = useTranslation();
-  const billTitle = useSelector((state: RootState) => state.bill.title);
+  const location = useLocation();
+  // The Net Settlement result shares the party, under the party's title
+  const billTitle = useSelector((state: RootState) =>
+    location.pathname.startsWith('/settlement')
+      ? state.settlement.title
+      : state.bill.title,
+  );
 
   const onDownload = async () => {
     trackEvent('bill_image_downloaded');

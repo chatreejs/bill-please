@@ -4,7 +4,9 @@ import { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
   addItem,
+  addItemHere,
   addPayer,
+  addPayerHere,
   goToMapping,
   goToResult,
   mappingCard,
@@ -35,7 +37,7 @@ const expectNoViolations = async (page: Page) => {
 };
 
 const buildSmallBill = async (page: Page) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await addItem(page, { name: 'Pizza', price: 300 });
   await addPayer(page, { name: 'Alice' });
   await addPayer(page, { name: 'Bob', friends: ['Dave'] });
@@ -70,6 +72,26 @@ test.describe('axe finds no WCAG A or AA violations', () => {
     await modal.getByRole('button', { name: 'Save' }).click();
     await expect(modal).toBeHidden();
     await goToResult(page);
+    await expectNoViolations(page);
+  });
+
+  test('on the menu and the split many bills pages', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading').first()).toBeVisible();
+    await expectNoViolations(page);
+
+    await page.getByRole('button', { name: /Split many bills/ }).click();
+    await addPayerHere(page, { name: 'Alice' });
+    await addPayerHere(page, { name: 'Bob', friends: ['Dave'] });
+    await expectNoViolations(page);
+
+    await page.getByRole('tab', { name: /Bills/ }).click();
+    await page.getByRole('button', { name: 'Add a bill' }).click();
+    await addItemHere(page, { name: 'Pizza', price: 300 });
+    await expectNoViolations(page);
+
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page).toHaveURL(/\/assign$/);
     await expectNoViolations(page);
   });
 
@@ -108,7 +130,7 @@ test('the mapping page works with a keyboard', async ({ page }) => {
 });
 
 test('icon-only buttons have names', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await addItem(page, { name: 'Pizza', price: 300 });
   await openTab(page, 'Payer');
   await page.getByRole('button', { name: 'Add payer' }).click();
@@ -123,11 +145,11 @@ test('icon-only buttons have names', async ({ page }) => {
   await addPayer(page, { name: 'Alice' });
   await goToMapping(page);
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/bill$/);
 });
 
 test('the page language follows the app language', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('button', { name: /English \(US\)/ }).click();
   await page.getByRole('menuitem', { name: 'ภาษาไทย' }).click();

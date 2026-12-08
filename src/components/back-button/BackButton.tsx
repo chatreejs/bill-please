@@ -6,6 +6,23 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { trackEvent } from '@utils';
 
+/** The page one step back in a flow, or undefined outside the flows */
+const getParentRoute = (path: string): string | undefined => {
+  const settlementBill = /^\/settlement\/bills\/([^/]+)(\/assign)?$/.exec(path);
+  if (settlementBill) {
+    return settlementBill[2]
+      ? `/settlement/bills/${settlementBill[1]}`
+      : '/settlement';
+  }
+  return {
+    '/bill': '/',
+    '/mapping': '/bill',
+    '/result': '/mapping',
+    '/settlement': '/',
+    '/settlement/result': '/settlement',
+  }[path];
+};
+
 interface BackButtonProps {
   show: boolean;
 }
@@ -15,16 +32,14 @@ const BackButton: React.FC<BackButtonProps> = ({ show }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const routes = ['/', '/mapping', '/result'];
-
   const onBack = () => {
     const currentRoute = location.pathname;
-    const index = routes.indexOf(currentRoute);
+    const parentRoute = getParentRoute(currentRoute);
     trackEvent('navigate_back', { from_page: currentRoute });
-    if (index > 0) {
-      void navigate(routes[index - 1], { replace: true });
-    } else if (index === -1) {
-      // Routes outside the linear bill flow (e.g. /tos) go back in history
+    if (parentRoute) {
+      void navigate(parentRoute, { replace: true });
+    } else {
+      // Other routes, such as /tos, go back in history
       void navigate(-1);
     }
   };

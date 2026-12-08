@@ -18,7 +18,7 @@ const ShareWeight = styled.span`
 `;
 
 interface Props {
-  /** Shown above the title, such as the steps of a bill */
+  /** Shown above the title, such as the steps of a Net Settlement bill */
   header?: React.ReactNode;
   /** The submit button's text. Defaults to "Summarize" */
   submitLabel?: string;

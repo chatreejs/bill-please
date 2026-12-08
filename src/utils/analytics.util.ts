@@ -7,6 +7,12 @@ type AnalyticsEvent =
   | 'bill_result_viewed'
   | 'bill_reset'
   | 'navigate_back'
+  | 'menu_mode_selected'
+  // Net Settlement
+  | 'settlement_bill_added'
+  | 'settlement_bill_deleted'
+  | 'settlement_reset'
+  | 'settlement_result_viewed'
   // Bill editing
   | 'item_added'
   | 'item_edited'

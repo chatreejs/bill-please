@@ -16,7 +16,7 @@ import {
 } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   await addItem(page, { name: 'Pizza', price: 300 });
   await addItem(page, { name: 'Wine', price: 900, quantity: 3 });
   for (const name of ['Alice', 'Bob', 'Carol']) {
@@ -194,7 +194,7 @@ test.describe('uneven split', () => {
     await modal.getByRole('button', { name: 'Save' }).click();
     await expect(mappingCard(page, 'Pizza')).toContainText('Alice×9');
 
-    await page.goto('/');
+    await page.goto('/bill');
     await openTab(page, 'Payer');
     await tableRow(page, 'Bob').click();
     await page

@@ -67,7 +67,9 @@ const App: React.FC = () => {
 
   useEffect(() => {
     setIsShowBackButton(location.pathname !== '/');
-    setIsShowShareButton(location.pathname === '/result');
+    setIsShowShareButton(
+      ['/result', '/settlement/result'].includes(location.pathname),
+    );
     setIsShowBackTop(['/tos', '/privacy'].includes(location.pathname));
   }, [location]);
 

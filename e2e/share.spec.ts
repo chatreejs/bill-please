@@ -41,7 +41,7 @@ test.describe('on mobile', () => {
   });
 
   test('share button only shows on the result page', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/bill');
     await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(0);
   });
 });
@@ -59,7 +59,7 @@ test.describe('on desktop', () => {
     page,
   }) => {
     await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
-    await page.goto('/');
+    await page.goto('/bill');
     const title = page.getByRole('heading', { level: 3 });
     await title.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('textbox').fill('Friday dinner');

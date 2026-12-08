@@ -10,7 +10,7 @@ import {
 } from './helpers';
 
 test('defaults the bill title to today', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   const today = await browserToday(page);
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(today);
 });
@@ -18,7 +18,7 @@ test('defaults the bill title to today', async ({ page }) => {
 test('renames the bill and keeps the name through to the result', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/bill');
 
   const title = page.getByRole('heading', { level: 3 });
   await title.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -43,7 +43,7 @@ test('renames the bill and keeps the name through to the result', async ({
 });
 
 test('clearing the bill resets the title to today', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/bill');
   const title = page.getByRole('heading', { level: 3 });
   await title.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('textbox').fill('Friday dinner');

@@ -49,7 +49,7 @@ interface Props {
 
 /**
  * Where someone gets paid, as a PromptPay QR or a bank account with a copy
- * button, or a button to add it.
+ * button, or a button to add it. Split a bill and Net Settlement both use it.
  */
 const PaymentDetails: React.FC<Props> = ({
   payment,

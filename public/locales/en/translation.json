@@ -189,5 +189,90 @@
       "share": "Share",
       "download": "Download this bill"
     }
+  },
+  "menu": {
+    "title": "How did your group pay?",
+    "description": "Choose a way to split",
+    "new": "New",
+    "splitBill": {
+      "title": "Split a bill",
+      "description": "One bill, and one person paid it. Pick who pays for each item."
+    },
+    "settlement": {
+      "title": "Split many bills",
+      "description": "Several bills, paid by different people. Everyone settles up in the fewest transfers."
+    },
+    "continue": "Continue",
+    "billSummary": "Items: {{items}} · Payers: {{payers}}",
+    "partySummary": "Bills: {{bills}} · Payers: {{payers}}"
+  },
+  "settlement": {
+    "party": {
+      "tab": {
+        "bills": "Bills ({{count}})",
+        "payers": "Payers ({{count}})"
+      },
+      "addPayersFirst": "Add the payers of your group first. Every bill shares them.",
+      "addBill": "Add a bill",
+      "paidBy": "Paid by {{name}}",
+      "noPayer": "Who paid isn't set",
+      "status": {
+        "noPayer": "Choose who paid",
+        "noItems": "No items yet",
+        "split": "{{split}} of {{total}} items split"
+      },
+      "missingRates": "To settle, add a rate from {{main}} to {{currencies}} in currency settings",
+      "total": "Total of all bills",
+      "settleUp": "Settle up",
+      "notReady": "To settle, every bill needs who paid it and every item split, and the group needs at least 2 payers.",
+      "reset": {
+        "button": "Clear data",
+        "title": "All party data will be deleted",
+        "description": "All payers and bills will be deleted and cannot be recovered. Are you sure?",
+        "ok": "Clear data"
+      }
+    },
+    "bill": {
+      "defaultTitle": "Bill {{number}}",
+      "of": "{{party}} · Bill {{number}} of {{count}}",
+      "step": {
+        "items": "Items",
+        "split": "Split items"
+      },
+      "currency": "Currency of this bill",
+      "whoPaid": "Who paid this bill?",
+      "choosePayerPlaceholder": "Choose who paid",
+      "addPayers": "Add payers",
+      "choosePayer": "Choose who paid this bill before you settle",
+      "save": "Save bill",
+      "delete": {
+        "button": "Delete this bill",
+        "title": "Delete this bill?",
+        "description": "Its items will be deleted and cannot be recovered."
+      }
+    },
+    "result": {
+      "bills": "Bills",
+      "inCurrency": "In {{currency}}",
+      "transfers_one": "{{count}} transfer settles everyone",
+      "transfers_other": "{{count}} transfers settle everyone",
+      "even": "Everyone is even",
+      "optimal": "*The optimal way to pay everyone back",
+      "transferLabel": "{{from}} pays {{to}} {{amount}}",
+      "details": "Each payer's details",
+      "payerLabel": "{{name}}'s details",
+      "friendBill": "{{bill}} · {{name}}",
+      "share": "Share of all bills",
+      "paid": "Paid {{bills}}",
+      "paysTo": "Pays {{name}}",
+      "getsFrom": "Gets from {{name}}",
+      "settled": "Nothing to pay or get back",
+      "payment": {
+        "title": "How {{name}} gets paid",
+        "add": "Add how {{name}} gets paid",
+        "label": "{{name}}'s payment details",
+        "payTo": "Pay {{name}}"
+      }
+    }
   }
 }

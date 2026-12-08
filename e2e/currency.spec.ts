@@ -43,7 +43,7 @@ test.beforeEach(async ({ page }) => {
     [{ name: 'Pizza', price: 300 }],
     [{ name: 'Alice' }, { name: 'Bob' }],
   );
-  await page.goto('/');
+  await page.goto('/bill');
   await openCurrencySettings(page);
 });
 
@@ -192,7 +192,7 @@ test('removing the displayed rate falls back to the base currency', async ({
   await goToResult(page);
   await chooseOption(page, displaySelect(page), 'USD ($)');
 
-  await page.goto('/');
+  await page.goto('/bill');
   await openCurrencySettings(page);
   await settings(page).locator('.ant-tag-close-icon').click();
   await page.getByRole('button', { name: 'Next' }).click();
