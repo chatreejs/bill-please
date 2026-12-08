@@ -6,6 +6,7 @@ import {
   assignItem,
   goToMapping,
   goToResult,
+  openTab,
   payerSummary,
   resultTotal,
   tableRow,
@@ -47,7 +48,7 @@ test('deletes selected items', async ({ page }) => {
 
 test('deletes all items and disables Next', async ({ page }) => {
   await addPayer(page, { name: 'Alice' });
-  await page.getByRole('tab', { name: 'Item' }).click();
+  await openTab(page, 'Item');
   await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
 
   await page.getByRole('button', { name: 'Select item(s)' }).click();

@@ -32,13 +32,13 @@ const Home: React.FC = () => {
   const tabItems: TabsProps['items'] = [
     {
       key: 'item',
-      label: t('home.tab.itemList'),
+      label: t('home.tab.itemList', { count: billItems.length }),
       icon: <UnorderedListOutlined />,
       children: <ItemTable />,
     },
     {
       key: 'payer',
-      label: t('home.tab.payerList'),
+      label: t('home.tab.payerList', { count: billPayers.length }),
       icon: <UserOutlined />,
       children: <PayerTable />,
     },

@@ -120,8 +120,8 @@
       }
     },
     "tab": {
-      "itemList": "Item",
-      "payerList": "Payer"
+      "itemList": "Items ({{count}})",
+      "payerList": "Payers ({{count}})"
     },
     "reset": {
       "button": "Clear bill data",

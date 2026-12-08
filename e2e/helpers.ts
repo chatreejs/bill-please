@@ -29,7 +29,10 @@ export const waitForAnimations = async (page: Page) => {
 };
 
 export const openTab = async (page: Page, tab: 'Item' | 'Payer') => {
-  await page.getByRole('tab', { name: tab }).click();
+  // The tab shows a count, as in "Items (3)"
+  await page
+    .getByRole('tab', { name: new RegExp(`${tab}s \\(\\d+\\)$`) })
+    .click();
 };
 
 export const addItem = async (page: Page, item: ItemInput) => {

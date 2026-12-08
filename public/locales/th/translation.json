@@ -119,8 +119,8 @@
       }
     },
     "tab": {
-      "itemList": "รายการ",
-      "payerList": "คนจ่าย"
+      "itemList": "รายการ ({{count}})",
+      "payerList": "คนจ่าย ({{count}})"
     },
     "reset": {
       "button": "ล้างข้อมูล",
