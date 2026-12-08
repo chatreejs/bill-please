@@ -7,6 +7,9 @@ export { default as CurrencySettings } from './currency-settings/CurrencySetting
 export { default as Footer } from './footer/Footer';
 export { default as LanguageSwitcher } from './language-switcher/LanguageSwitcher';
 export { default as Logo } from './logo/Logo';
+export { default as BankBadge } from './payment/BankBadge';
+export { default as PaymentDetails } from './payment/PaymentDetails';
+export { default as PaymentModal } from './payment/PaymentModal';
 export { default as ShareBill } from './share-bill/ShareBill';
 export { default as SplashSpinner } from './splash-spinner/SplashSpinner';
 export * from './theme-decorations/card';

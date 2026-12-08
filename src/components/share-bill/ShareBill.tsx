@@ -11,12 +11,9 @@ import { RootState } from '@config';
 import { downloadFile, trackError, trackEvent } from '@utils';
 
 /** Buttons and links the shared image leaves out */
-const EXCLUDED_SELECTOR = [
-  '.change-qr-code',
-  '.change-payment-method',
-  '.change-bank-account',
-  '.ant-typography-copy',
-].join(', ');
+const EXCLUDED_SELECTOR = ['.payment-action', '.ant-typography-copy'].join(
+  ', ',
+);
 
 /**
  * Copy the bill without the excluded nodes and lay the copy out off screen,

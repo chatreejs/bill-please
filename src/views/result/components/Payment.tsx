@@ -1,85 +1,80 @@
-import { BankOutlined } from '@ant-design/icons';
-import { Button, Flex } from 'antd';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import styled from 'styled-components';
 
-import { TextButton } from '@components';
-import { PaymentMethod } from '@enums';
+import { PaymentDetails, PaymentModal } from '@components';
+import { useBrowserStorage } from '@hooks';
+import { IBankAccount, IPayment } from '@interfaces';
 import { trackEvent } from '@utils';
-import BankAccount from './bank-account/BankAccount';
-import PromptPayQRCode from './promptpay/PromptPayQRCode';
-import PromptPayLogo from '/src/assets/images/PromptPay-logo.png';
 
-const PaymentWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  padding: 18px;
-  background: #fefefe;
-  border-radius: 24px;
-  box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.1);
-`;
+const PAYMENT_KEY = 'payment';
+const LEGACY_PROMPTPAY_KEY = 'promptPayId';
+const LEGACY_BANK_ACCOUNT_KEY = 'bankAccount';
 
+/**
+ * The payment that the old form saved. That form kept a PromptPay ID and a
+ * bank account apart and asked which one to show on each visit. PromptPay
+ * wins when both exist, because the old form listed it first.
+ */
+const readLegacyPayment = (): IPayment | undefined => {
+  try {
+    const promptPayId = JSON.parse(
+      localStorage.getItem(LEGACY_PROMPTPAY_KEY) ?? 'null',
+    ) as string | null;
+    const bankAccount = JSON.parse(
+      localStorage.getItem(LEGACY_BANK_ACCOUNT_KEY) ?? 'null',
+    ) as IBankAccount | null;
+    if (promptPayId) return { method: 'promptpay', promptPayId };
+    if (bankAccount?.bankId && bankAccount.accountNumber) {
+      return { method: 'bank', ...bankAccount };
+    }
+  } catch {
+    // A broken old value is the same as none
+  }
+  return undefined;
+};
+
+/** How the person who paid the bill gets paid back, saved on this device */
 const Payment: React.FC = () => {
   const { t } = useTranslation();
-  const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<PaymentMethod>(PaymentMethod.None);
+  // Without a saved payment, start from the old form's values
+  const [legacy] = useState(readLegacyPayment);
+  const [payment, setPayment] = useBrowserStorage<IPayment | undefined>(
+    PAYMENT_KEY,
+    legacy,
+    'local',
+  );
+  const [isEditing, setIsEditing] = useState(false);
 
-  const onPaymentMethodSelected = (method: PaymentMethod) => {
-    if (method === PaymentMethod.None) {
-      trackEvent('payment_method_changed');
-    } else {
-      trackEvent('payment_method_selected', { method });
-    }
-    setSelectedPaymentMethod(method);
-  };
+  // Move the old values over once, so removing the payment sticks
+  useEffect(() => {
+    if (payment && !localStorage.getItem(PAYMENT_KEY)) setPayment(payment);
+    localStorage.removeItem(LEGACY_PROMPTPAY_KEY);
+    localStorage.removeItem(LEGACY_BANK_ACCOUNT_KEY);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
-      <PaymentWrapper>
-        {selectedPaymentMethod === PaymentMethod.None && (
-          <Flex vertical justify="center" align="center" gap={6}>
-            <div>{t('result.payment.selectPaymentMethod')}</div>
-            <Flex align="center" gap={16}>
-              <TextButton
-                onClick={() => onPaymentMethodSelected(PaymentMethod.PromptPay)}
-              >
-                {/* As tall as the Bank account button */}
-                <img
-                  src={PromptPayLogo}
-                  alt="PromptPay"
-                  style={{ display: 'block', height: 32, width: 'auto' }}
-                />
-              </TextButton>
-              <Button
-                icon={<BankOutlined />}
-                onClick={() =>
-                  onPaymentMethodSelected(PaymentMethod.BankAccount)
-                }
-              >
-                {t('result.payment.bankAccount.label')}
-              </Button>
-            </Flex>
-          </Flex>
-        )}
-        {selectedPaymentMethod === PaymentMethod.PromptPay && (
-          <PromptPayQRCode />
-        )}
-        {selectedPaymentMethod === PaymentMethod.BankAccount && <BankAccount />}
-      </PaymentWrapper>
-      {selectedPaymentMethod !== PaymentMethod.None && (
-        <TextButton
-          className="change-payment-method"
-          style={{ marginTop: '1rem' }}
-          onClick={() => onPaymentMethodSelected(PaymentMethod.None)}
-        >
-          {t('result.payment.changePaymentMethod')}
-        </TextButton>
-      )}
+      <PaymentDetails
+        payment={payment}
+        addLabel={t('result.payment.add')}
+        label={t('result.payment.title')}
+        onEdit={() => setIsEditing(true)}
+        onRemove={() => {
+          trackEvent('payment_removed', { mode: 'bill' });
+          setPayment(undefined);
+        }}
+      />
+      <PaymentModal
+        open={isEditing}
+        title={t('result.payment.title')}
+        payment={payment}
+        onSave={(next) => {
+          trackEvent('payment_saved', { mode: 'bill', method: next.method });
+          setPayment(next);
+          setIsEditing(false);
+        }}
+        onCancel={() => setIsEditing(false)}
+      />
     </>
   );
 };

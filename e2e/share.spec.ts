@@ -77,7 +77,11 @@ test.describe('on desktop', () => {
   test('leaves the page as it was after making the image', async ({ page }) => {
     await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
     await goToResult(page);
-    await page.getByRole('button', { name: 'Bank account' }).click();
+    await page.getByRole('button', { name: 'Add how you get paid' }).click();
+    await page
+      .getByRole('dialog')
+      .getByText('Bank account', { exact: true })
+      .click();
     await page
       .locator('.ant-select')
       .filter({ has: page.getByRole('combobox', { name: 'Bank' }) })
@@ -87,7 +91,10 @@ test.describe('on desktop', () => {
       .getByText('SCB', { exact: true })
       .click();
     await page.getByLabel('Account number', { exact: true }).fill('1234567890');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Save' })
+      .click();
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download this bill' }).click();
@@ -95,6 +102,6 @@ test.describe('on desktop', () => {
     // The off-screen copy is gone, and the page keeps its buttons
     await expect(page.locator('.bank-account-number')).toHaveCount(1);
     await expect(page.locator('.ant-typography-copy')).toBeVisible();
-    await expect(page.getByText('Change bank account')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Change' })).toBeVisible();
   });
 });

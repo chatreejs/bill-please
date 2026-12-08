@@ -3,44 +3,58 @@ import { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { buildBill, goToResult } from './helpers';
 
-const choosePromptPay = (page: Page) =>
-  page
-    .getByRole('button')
-    .filter({ has: page.getByAltText('PromptPay') })
-    .click();
+const addButton = (page: Page) =>
+  page.getByRole('button', { name: 'Add how you get paid' });
 
-const qrButton = (page: Page) => page.getByRole('button', { name: 'qrcode' });
+const dialog = (page: Page) => page.getByRole('dialog');
+
+const save = (page: Page) =>
+  dialog(page).getByRole('button', { name: 'Save' }).click();
+
+/** Open the form, which starts on PromptPay */
+const openForm = (page: Page) => addButton(page).click();
+
+const fillPromptPay = (page: Page, id: string) =>
+  page.locator('#promptPayId').fill(id);
 
 test.beforeEach(async ({ page }) => {
   await buildBill(page, [{ name: 'Pizza', price: 300 }], [{ name: 'Alice' }]);
   await goToResult(page);
 });
 
-test('asks for a payment method first', async ({ page }) => {
-  await expect(page.getByText('Choose how to get paid')).toBeVisible();
-  await expect(page.getByText('Change how to get paid')).toHaveCount(0);
+test('starts with a button to add how you get paid', async ({ page }) => {
+  await expect(addButton(page)).toBeVisible();
+  await expect(page.locator('.ant-qrcode')).toHaveCount(0);
 });
 
 test('requires a PromptPay ID', async ({ page }) => {
-  await choosePromptPay(page);
+  await openForm(page);
   await expect(
-    page.getByText('Phone number or Thai National ID'),
+    dialog(page).getByText('Phone number or Thai National ID'),
   ).toBeVisible();
-  await qrButton(page).click();
+  await save(page);
   await expect(page.getByText('This field is required')).toBeVisible();
 });
 
-test('generates a PromptPay QR code', async ({ page }) => {
-  await choosePromptPay(page);
-  await page.locator('#promptPayId').fill('0812345678');
-  await qrButton(page).click();
+test('checks the length of the PromptPay ID', async ({ page }) => {
+  await openForm(page);
+  await fillPromptPay(page, '08123');
+  await save(page);
+  await expect(page.getByText(/10-digit phone number/)).toBeVisible();
+});
 
+test('generates a PromptPay QR code', async ({ page }) => {
+  await openForm(page);
+  await fillPromptPay(page, '0812345678');
+  await save(page);
+
+  await expect(dialog(page)).toBeHidden();
   await expect(page.getByText('Scan QR Code to pay')).toBeVisible();
   await expect(page.locator('.ant-qrcode svg')).toBeVisible();
 });
 
 test('takes digits only in the PromptPay ID, up to 15', async ({ page }) => {
-  await choosePromptPay(page);
+  await openForm(page);
   const input = page.locator('#promptPayId');
   await input.pressSequentially('08a1-234 5678');
   await expect(input).toHaveValue('0812345678');
@@ -52,29 +66,61 @@ test('takes digits only in the PromptPay ID, up to 15', async ({ page }) => {
 });
 
 test('remembers the PromptPay ID', async ({ page }) => {
-  await choosePromptPay(page);
-  await page.locator('#promptPayId').fill('0812345678');
-  await qrButton(page).click();
+  await openForm(page);
+  await fillPromptPay(page, '0812345678');
+  await save(page);
   await expect(page.getByText('Scan QR Code to pay')).toBeVisible();
 
   await page.reload();
-  await choosePromptPay(page);
-  // The saved ID skips the form and shows the QR code
   await expect(page.getByText('Scan QR Code to pay')).toBeVisible();
 
-  await page.getByText('Change QR Code').click();
+  await page.getByRole('button', { name: 'Change' }).click();
   await expect(page.locator('#promptPayId')).toHaveValue('0812345678');
 });
 
-test('can change the payment method back', async ({ page }) => {
-  await choosePromptPay(page);
-  await page.getByText('Change how to get paid').click();
-  await expect(page.getByText('Choose how to get paid')).toBeVisible();
+test('can remove how you get paid', async ({ page }) => {
+  await openForm(page);
+  await fillPromptPay(page, '0812345678');
+  await save(page);
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect(addButton(page)).toBeVisible();
+
+  await page.reload();
+  await expect(addButton(page)).toBeVisible();
+});
+
+test('shows an ID saved by the old form, and removing it sticks', async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem('promptPayId', JSON.stringify('0812345678')),
+  );
+  await page.reload();
+  await expect(page.getByText('Scan QR Code to pay')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.reload();
+  await expect(addButton(page)).toBeVisible();
+});
+
+test('shows an account saved by the old form', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'bankAccount',
+      JSON.stringify({ bankId: 'SCB', accountNumber: '1234567890' }),
+    ),
+  );
+  await page.reload();
+  await expect(page.locator('.bank-account-number')).toContainText(
+    '123-4-56789-0',
+  );
 });
 
 test.describe('bank account', () => {
-  const chooseBankAccount = (page: Page) =>
-    page.getByRole('button', { name: 'Bank account' }).click();
+  const chooseBankAccount = async (page: Page) => {
+    await openForm(page);
+    await dialog(page).getByText('Bank account', { exact: true }).click();
+  };
 
   const selectBank = async (page: Page, name: string) => {
     // The selected bank covers the combobox input, so click the select box
@@ -93,6 +139,12 @@ test.describe('bank account', () => {
 
   const formatError = (page: Page) =>
     page.getByText('Invalid account number format');
+
+  /** Switch to Thai. The modal's mask covers the switcher, so send the click to it */
+  const switchToThai = async (page: Page) => {
+    await page.getByText('English (US)').dispatchEvent('click');
+    await page.getByRole('menuitem', { name: 'ภาษาไทย' }).click();
+  };
 
   test('formats the number with dashes', async ({ page }) => {
     await chooseBankAccount(page);
@@ -179,7 +231,9 @@ test.describe('bank account', () => {
     await expect(accountNumber(page)).toBeFocused();
 
     // iPhone Safari sends the tap but leaves the box focused
-    await page.getByText('Expense List').dispatchEvent('pointerdown');
+    await dialog(page)
+      .getByText('How you get paid')
+      .dispatchEvent('pointerdown');
     await expect(accountNumber(page)).not.toBeFocused();
     await expect(formatError(page)).toBeVisible();
   });
@@ -222,8 +276,7 @@ test.describe('bank account', () => {
     await accountNumber(page).blur();
     await expect(formatError(page)).toBeVisible();
 
-    await page.getByText('English (US)').click();
-    await page.getByRole('menuitem', { name: 'ภาษาไทย' }).click();
+    await switchToThai(page);
     await expect(page.getByText('รูปแบบเลขที่บัญชีไม่ถูกต้อง')).toBeVisible();
     await expect(formatError(page)).toHaveCount(0);
   });
@@ -232,7 +285,7 @@ test.describe('bank account', () => {
     await chooseBankAccount(page);
     await selectBank(page, 'SCB');
     await accountNumber(page).fill('1234567890');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await save(page);
     const copyButton = page.locator('.ant-typography-copy');
     await expect(copyButton).toHaveAttribute(
       'aria-label',
@@ -262,7 +315,7 @@ test.describe('bank account', () => {
 
   test('requires a bank and a full account number', async ({ page }) => {
     await chooseBankAccount(page);
-    await page.getByRole('button', { name: 'Save' }).click();
+    await save(page);
     await expect(page.getByText('Please select a bank')).toBeVisible();
     await expect(
       page.getByText('Please enter the account number'),
@@ -270,7 +323,7 @@ test.describe('bank account', () => {
 
     await selectBank(page, 'KTB');
     await accountNumber(page).fill('12345');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await save(page);
     await expect(formatError(page)).toBeVisible();
   });
 
@@ -278,22 +331,22 @@ test.describe('bank account', () => {
     await chooseBankAccount(page);
     await selectBank(page, 'SCB');
     await accountNumber(page).fill('1234567890');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await save(page);
 
     await expect(page.getByText('Transfer to')).toBeVisible();
-    await expect(page.getByText('SCB', { exact: true })).toBeVisible();
+    // The closed form keeps the bank too, so look at the saved details
+    await expect(page.locator('strong', { hasText: /^SCB$/ })).toBeVisible();
     await expect(page.locator('.bank-account-number')).toContainText(
       '123-4-56789-0',
     );
 
     await page.reload();
-    await chooseBankAccount(page);
-    // The saved account skips the form
+    // The saved account shows without the form
     await expect(page.locator('.bank-account-number')).toContainText(
       '123-4-56789-0',
     );
 
-    await page.getByText('Change bank account').click();
+    await page.getByRole('button', { name: 'Change' }).click();
     await expect(accountNumber(page)).toHaveValue('123-4-56789-0');
   });
 });

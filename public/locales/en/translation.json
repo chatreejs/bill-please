@@ -160,11 +160,14 @@
     "people": "People",
     "expenseList": "Expense List",
     "payment": {
-      "selectPaymentMethod": "Choose how to get paid",
-      "changePaymentMethod": "Change how to get paid",
+      "title": "How you get paid",
+      "add": "Add how you get paid",
+      "change": "Change",
+      "remove": "Remove",
       "promptPay": {
         "inputLabel": "Phone number or Thai National ID",
-        "inputError": "This field is required"
+        "inputError": "This field is required",
+        "formatError": "Enter a 10-digit phone number, a 13-digit ID or a 15-digit e-wallet ID"
       },
       "bankAccount": {
         "label": "Bank account",
@@ -176,12 +179,10 @@
         "numberFormatError": "Invalid account number format",
         "transferTo": "Transfer to",
         "copy": "Copy account number",
-        "copied": "Copied",
-        "change": "Change bank account"
+        "copied": "Copied"
       },
       "qr": {
-        "scanToPay": "Scan QR Code to pay",
-        "changeQRCode": "Change QR Code"
+        "scanToPay": "Scan QR Code to pay"
       }
     },
     "button": {

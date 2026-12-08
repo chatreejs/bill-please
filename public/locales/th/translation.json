@@ -159,11 +159,14 @@
     "people": "จำนวนคน",
     "expenseList": "รายการค่าใช้จ่าย",
     "payment": {
-      "selectPaymentMethod": "เลือกวิธีรับเงิน",
-      "changePaymentMethod": "เปลี่ยนวิธีรับเงิน",
+      "title": "ช่องทางรับเงิน",
+      "add": "เพิ่มช่องทางรับเงิน",
+      "change": "เปลี่ยน",
+      "remove": "ลบ",
       "promptPay": {
         "inputLabel": "ใส่หมายเลขโทรศัพท์ / เลขบัตรประชาชน",
-        "inputError": "ต้องกรอกข้อมูลในช่องนี้"
+        "inputError": "ต้องกรอกข้อมูลในช่องนี้",
+        "formatError": "ใส่เบอร์โทร 10 หลัก เลขบัตรประชาชน 13 หลัก หรือ e-Wallet 15 หลัก"
       },
       "bankAccount": {
         "label": "บัญชีธนาคาร",
@@ -175,12 +178,10 @@
         "numberFormatError": "รูปแบบเลขที่บัญชีไม่ถูกต้อง",
         "transferTo": "โอนเงินเข้าบัญชี",
         "copy": "คัดลอกเลขที่บัญชี",
-        "copied": "คัดลอกแล้ว",
-        "change": "เปลี่ยนบัญชีธนาคาร"
+        "copied": "คัดลอกแล้ว"
       },
       "qr": {
-        "scanToPay": "สแกน QR Code เพื่อชำระเงิน",
-        "changeQRCode": "เปลี่ยน QR Code"
+        "scanToPay": "สแกน QR Code เพื่อชำระเงิน"
       }
     },
     "button": {
