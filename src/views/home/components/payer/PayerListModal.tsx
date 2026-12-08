@@ -3,11 +3,10 @@ import { Button, Card, Checkbox, Flex, Form, Input } from 'antd';
 import Modal from 'antd/es/modal/Modal';
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
 import styled from 'styled-components';
 import { uuidv7 } from 'uuidv7';
 
-import { RootState } from '@config';
+import { useBillScope } from '@components';
 import { ModalType } from '@enums';
 import { IPayerForm } from '@interfaces';
 import { addPayer, editPayer, removePayer } from '@slices';
@@ -33,8 +32,10 @@ const PayerListModal: React.FC<Props> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
-  const billPayers = useSelector((state: RootState) => state.bill.payers);
-  const dispatch = useDispatch();
+  const {
+    bill: { payers: billPayers },
+    dispatch,
+  } = useBillScope();
   const [form] = Form.useForm<IPayerForm>();
   const [isHasFriend, setIsHasFriend] = React.useState<boolean>(false);
 

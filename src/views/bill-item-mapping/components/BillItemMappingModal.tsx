@@ -2,11 +2,9 @@ import { CheckOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Flex, InputNumber, Modal, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
 import styled from 'styled-components';
 
-import { PayerTag } from '@components';
-import { RootState } from '@config';
+import { PayerTag, useBillScope } from '@components';
 import { getCurrencySymbol } from '@enums';
 import { IBillItemMapping, IBillItemShare, IPayer } from '@interfaces';
 import { addBillItemMapping, editBillItemMapping } from '@slices';
@@ -78,15 +76,15 @@ interface Props {
 
 const BillItemMappingModal: React.FC<Props> = ({ isOpen, itemId, onClose }) => {
   const { t } = useTranslation();
-  const billItems = useSelector((state: RootState) => state.bill.items);
-  const billPayers = useSelector((state: RootState) => state.bill.payers);
-  const billItemMappings = useSelector(
-    (state: RootState) => state.bill.itemMapping,
-  );
-  const dispatch = useDispatch();
-  const mainCurrency = useSelector(
-    (state: RootState) => state.app.mainCurrency,
-  );
+  const {
+    bill: {
+      items: billItems,
+      payers: billPayers,
+      itemMapping: billItemMappings,
+    },
+    currency: mainCurrency,
+    dispatch,
+  } = useBillScope();
   const [shares, setShares] = useState<IBillItemShare[]>([]);
   const [payers, setPayers] = useState<IPayer[]>([]);
 

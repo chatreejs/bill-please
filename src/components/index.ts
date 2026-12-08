@@ -1,4 +1,6 @@
 export { default as BackButton } from './back-button/BackButton';
+export { default as BillScopeProvider } from './bill-scope/BillScope';
+export * from './bill-scope/billScopeContext';
 export { default as BillCard } from './bill-card/BillCard';
 export { default as CheckForUpdate } from './check-for-update/CheckForUpdate';
 export { default as CurrencySettings } from './currency-settings/CurrencySettings';

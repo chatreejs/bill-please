@@ -11,10 +11,11 @@ import {
 import Modal from 'antd/es/modal/Modal';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import styled from 'styled-components';
 import { uuidv7 } from 'uuidv7';
 
+import { useBillScope } from '@components';
 import { RootState } from '@config';
 import { ModalType } from '@enums';
 import { IBillItemForm } from '@interfaces';
@@ -46,8 +47,10 @@ const ItemListModal: React.FC<Props> = ({ mode, isOpen, itemId, onClose }) => {
   const defaultVatPercentage = useSelector(
     (state: RootState) => state.app.vatPercentage,
   );
-  const billItems = useSelector((state: RootState) => state.bill.items);
-  const dispatch = useDispatch();
+  const {
+    bill: { items: billItems },
+    dispatch,
+  } = useBillScope();
   const [form] = Form.useForm<IBillItemForm>();
   const [isVat, setIsVat] = useState(false);
   const [isService, setIsService] = useState(false);

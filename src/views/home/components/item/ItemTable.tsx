@@ -4,11 +4,14 @@ import Column from 'antd/es/table/Column';
 import { TableRowSelection } from 'antd/es/table/interface';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
 import styled, { keyframes } from 'styled-components';
 
-import { ActionButtonWrapper, ButtonWrapper, TableCard } from '@components';
-import { RootState } from '@config';
+import {
+  ActionButtonWrapper,
+  ButtonWrapper,
+  TableCard,
+  useBillScope,
+} from '@components';
 import { ModalType } from '@enums';
 import { useReceiptScannerStatus, useTurnstile } from '@hooks';
 import { IBillItem, IReceiptScanProgress } from '@interfaces';
@@ -84,8 +87,10 @@ const SummaryContainer = styled.div`
 const ItemTable: React.FC = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const billItems = useSelector((state: RootState) => state.bill.items);
-  const dispatch = useDispatch();
+  const {
+    bill: { items: billItems },
+    dispatch,
+  } = useBillScope();
 
   const [isShowCheckbox, setIsShowCheckbox] = useState<boolean>(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);

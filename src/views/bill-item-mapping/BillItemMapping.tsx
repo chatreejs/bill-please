@@ -2,12 +2,10 @@ import { RightOutlined } from '@ant-design/icons';
 import { Button, Card, Flex, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 
-import { BillCard, ButtonWrapper, PayerTag } from '@components';
-import { RootState } from '@config';
+import { BillCard, ButtonWrapper, PayerTag, useBillScope } from '@components';
 import { IBillItemShare } from '@interfaces';
 import { buttonProps, getColorByName, trackEvent } from '@utils';
 import BillItemMappingModal from './components/BillItemMappingModal';
@@ -19,15 +17,30 @@ const ShareWeight = styled.span`
   font-weight: 600;
 `;
 
-const BillItemMapping: React.FC = () => {
+interface Props {
+  /** Shown above the title, such as the steps of a bill */
+  header?: React.ReactNode;
+  /** The submit button's text. Defaults to "Summarize" */
+  submitLabel?: string;
+  /** Runs after the analytics event. Defaults to opening the result */
+  onSubmit?: () => void;
+}
+
+const BillItemMapping: React.FC<Props> = ({
+  header,
+  submitLabel,
+  onSubmit,
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const billItems = useSelector((state: RootState) => state.bill.items);
-  const billPayers = useSelector((state: RootState) => state.bill.payers);
-  const billItemMappings = useSelector(
-    (state: RootState) => state.bill.itemMapping,
-  );
+  const {
+    bill: {
+      items: billItems,
+      payers: billPayers,
+      itemMapping: billItemMappings,
+    },
+  } = useBillScope();
 
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [selectedItemId, setSelectedItemId] = useState<string>();
@@ -66,6 +79,7 @@ const BillItemMapping: React.FC = () => {
     <BillCard
       top={
         <>
+          {header}
           <Title level={3} style={{ marginBottom: '0.25rem' }}>
             {t('mapping.title')}
           </Title>
@@ -157,12 +171,16 @@ const BillItemMapping: React.FC = () => {
                       ) / 10
                     : 0,
               });
-              void navigate('/result', { replace: true });
+              if (onSubmit) {
+                onSubmit();
+              } else {
+                void navigate('/result', { replace: true });
+              }
             }}
             disabled={isDisableButton}
           >
-            {t('mapping.button.submit')}
-            <RightOutlined />
+            {submitLabel ?? t('mapping.button.submit')}
+            {!submitLabel && <RightOutlined />}
           </Button>
         </ButtonWrapper>
       }

@@ -1,9 +1,8 @@
 import { Typography } from 'antd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 
-import { RootState } from '@config';
+import { useBillScope } from '@components';
 import { getCurrencySymbol } from '@enums';
 import { IBillItem } from '@interfaces';
 import { currencyFormat, getBillItemTotal } from '@utils';
@@ -20,9 +19,7 @@ interface Props {
  */
 const ItemPriceLine: React.FC<Props> = ({ item }) => {
   const { t } = useTranslation();
-  const mainCurrency = useSelector(
-    (state: RootState) => state.app.mainCurrency,
-  );
+  const { currency: mainCurrency } = useBillScope();
   const fmt = (amount: number) =>
     `${getCurrencySymbol(mainCurrency)} ${currencyFormat(amount)}`;
 

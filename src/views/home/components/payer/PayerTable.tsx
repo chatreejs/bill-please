@@ -4,10 +4,13 @@ import Column from 'antd/es/table/Column';
 import { TableRowSelection } from 'antd/es/table/interface';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
 
-import { ActionButtonWrapper, ButtonWrapper, TableCard } from '@components';
-import { RootState } from '@config';
+import {
+  ActionButtonWrapper,
+  ButtonWrapper,
+  TableCard,
+  useBillScope,
+} from '@components';
 import { ModalType } from '@enums';
 import { IPayer } from '@interfaces';
 import { removeAllPayers, removePayers } from '@slices';
@@ -16,8 +19,10 @@ import PayerListModal from './PayerListModal';
 
 const PayerTable: React.FC = () => {
   const { t } = useTranslation();
-  const billPayers = useSelector((state: RootState) => state.bill.payers);
-  const dispatch = useDispatch();
+  const {
+    bill: { payers: billPayers },
+    dispatch,
+  } = useBillScope();
 
   const [isShowCheckbox, setIsShowCheckbox] = useState<boolean>(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
