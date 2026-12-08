@@ -9,6 +9,8 @@ export interface ReceiptApi {
   setBusy: (busy: boolean) => void;
   /** Report the server's OCR and LLM as up or down */
   setAvailable: (available: boolean) => void;
+  /** Make GET /livez answer 200 or 503. It answers 200 at first */
+  setAlive: (alive: boolean) => void;
   /** Respond to the next scans with this handler */
   onScan: (handler: (route: Route) => Promise<void> | void) => void;
 }
@@ -46,6 +48,7 @@ export const test = base.extend<{
       let healthy = false;
       let busy = false;
       let available = true;
+      let alive = true;
       let scanHandler: (route: Route) => Promise<void> | void = (route) =>
         route.fulfill({ status: 500 });
 
@@ -59,6 +62,9 @@ export const test = base.extend<{
             })
           : route.fulfill({ status: 503 }),
       );
+      await context.route(`${MOCK_API_URL}/livez`, (route) =>
+        route.fulfill(alive ? { json: { status: 'ok' } } : { status: 503 }),
+      );
       await context.route(`${MOCK_API_URL}/api/receipts/scan`, (route) =>
         scanHandler(route),
       );
@@ -66,6 +72,7 @@ export const test = base.extend<{
         setHealthy: (next) => (healthy = next),
         setBusy: (next) => (busy = next),
         setAvailable: (next) => (available = next),
+        setAlive: (next) => (alive = next),
         onScan: (handler) => (scanHandler = handler),
       });
     },

@@ -54,6 +54,16 @@ export const getReceiptScannerStatusUrl = (): string | undefined => {
     : undefined;
 };
 
+/**
+ * The URL of GET /livez on bill-please-api, or undefined when the API URL is
+ * not set. The API answers `{ status: 'ok' }` there without checking OCR or
+ * the LLM.
+ */
+export const getApiHeartbeatUrl = (): string | undefined => {
+  const apiUrl = process.env.VITE_APP_BILL_PLEASE_API_URL;
+  return apiUrl ? `${apiUrl.replace(/\/$/, '')}/livez` : undefined;
+};
+
 export type ReceiptScanFailureReason =
   | 'busy'
   | 'unavailable'

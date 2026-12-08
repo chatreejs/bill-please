@@ -69,6 +69,23 @@ test('ten quick taps on the logo open debug info', async ({ page }) => {
   await expect(modal).toContainText('Asia/Bangkok');
 });
 
+test('debug info shows the API heartbeat', async ({ page, receiptApi }) => {
+  await page.goto('/bill');
+  const logo = page.getByText('Bill Please', { exact: true });
+  for (let i = 0; i < 10; i++) await logo.click({ delay: 0 });
+
+  const modal = page.getByRole('dialog', { name: 'Debug Info' });
+  const dot = modal.getByTestId('api-heartbeat');
+  await expect(modal).toContainText('http://api.test/livez');
+  await expect(dot).toHaveAttribute('data-alive', 'true');
+  await expect(modal).toContainText(/ok · \d+ ms/);
+
+  // The next call, 5 seconds later, gets a 503
+  receiptApi.setAlive(false);
+  await expect(dot).toHaveAttribute('data-alive', 'false', { timeout: 10_000 });
+  await expect(modal).toContainText(/down · /);
+});
+
 test('a few taps do not open debug info', async ({ page }) => {
   await page.goto('/bill');
   const logo = page.getByText('Bill Please', { exact: true });
