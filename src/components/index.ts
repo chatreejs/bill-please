@@ -14,3 +14,4 @@ export * from './ui/ButtonWrapper';
 export * from './ui/PayerTag';
 export * from './ui/TextButton';
 export { default as TableCard } from './ui/TableCard';
+export * from './ticket/Ticket';
