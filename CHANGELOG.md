@@ -5,24 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.12.0-next.1] - 2026-12-09
+## [0.12.0] - 2026-12-31
 
 ### Added
 
-- Split many bills (หารหลายบิล), tagged New: settle several bills, each paid by a different payer, in the fewest transfers:
+- Split many bills, tagged New: settle several bills, each paid by a different payer, in the fewest transfers:
   - Add the group's payers once, then add each bill with who paid it, its currency and its items, and split the items as in a single bill
   - Each bill can have its own currency, and the totals convert to the main currency with the rates in currency settings
   - The result shows the total with service charge and VAT, the transfers that settle everyone, and each payer's items, share, bills paid and transfers
   - A payer who gets money back can add a PromptPay ID or a bank account, and the shared bill image shows it
 - The app opens on a menu to pick Split a bill or Split many bills, and to continue the bill or the group in progress
+- "Add Discount" button on the items tab: enter a name and a positive amount, and the app takes it off the bill
 - The items and payers tabs show how many there are, as in "Items (3)" and "Payers (4)"
+- Debug Info shows whether the bill-please-api service is up, with its latency and the time of the last check, updated every 5 seconds
 
 ### Changed
 
 - The result page has one "Add how you get paid" button, which opens a form for a PromptPay ID or a bank account, with Change and Remove once saved:
   - A PromptPay ID must have 10 digits (phone), 13 (Thai National ID) or 15 (e-wallet)
   - A PromptPay ID or bank account saved by the old form shows as before
+- The item price takes positive numbers only, and an item that already has a negative price opens as a discount
 - Split a bill moved to `/bill`
+
+### Fixed
+
+- The shared or downloaded bill image shows the ticket's thin dashed line in Safari, instead of thick grey bars
+- Page views reach Google Analytics again, after none were recorded since 0.10.0
 
 ## [0.11.2] - 2026-11-23
 
@@ -302,7 +310,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Full Changelog**: https://github.com/chatreejs/bill-please/commits/v0.4.5
 
-[0.12.0-next.1]: https://github.com/chatreejs/bill-please/compare/v0.11.2...v0.12.0-next.1
+[0.12.0]: https://github.com/chatreejs/bill-please/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/chatreejs/bill-please/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/chatreejs/bill-please/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/chatreejs/bill-please/compare/v0.10.1...v0.11.0
