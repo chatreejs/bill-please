@@ -101,5 +101,7 @@ export const TicketSeparator = styled.div`
     12px 50%,
     12px 0,
     calc(100% + 12px) 0;
-  background-repeat: no-repeat;
+  /* Set no-repeat on each of the 4 layers. Safari applies a single value to the
+     first layer only in the shared image, so the dashed line fills the full height */
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
 `;
