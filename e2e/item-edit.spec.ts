@@ -126,6 +126,32 @@ test.describe('validation', () => {
 });
 
 test.describe('discounts', () => {
+  test('adds and edits a discount as a positive amount', async ({ page }) => {
+    await addItem(page, { name: 'Coupon', price: -100 });
+    await expect(tableRow(page, 'Coupon')).toContainText('-100.00');
+
+    await tableRow(page, 'Coupon').click();
+    const modal = page.getByRole('dialog', { name: 'Edit discount' });
+    const amount = modal.getByLabel('Discount amount');
+    await expect(amount).toHaveValue('100');
+    await expect(modal.getByLabel('Quantity')).toHaveCount(0);
+    await amount.fill('0');
+    await modal.getByRole('button', { name: 'Save' }).click();
+    await expect(modal.getByText('Please input discount amount')).toBeVisible();
+    await amount.fill('50.5');
+    await modal.getByRole('button', { name: 'Save' }).click();
+    await expect(modal).toBeHidden();
+    await expect(tableRow(page, 'Coupon')).toContainText('-50.50');
+  });
+
+  test('the price takes only a positive number', async ({ page }) => {
+    await page.getByRole('button', { name: 'Add item' }).click();
+    const modal = page.getByRole('dialog', { name: 'Add new item' });
+    const price = modal.getByLabel('Unit Price');
+    await price.pressSequentially('-1a2.5');
+    await expect(price).toHaveValue('12.5');
+  });
+
   test('a negative item reduces everyone’s share', async ({ page }) => {
     await buildBill(
       page,

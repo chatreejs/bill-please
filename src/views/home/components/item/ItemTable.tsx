@@ -1,4 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, TagOutlined } from '@ant-design/icons';
 import { App, Button, Flex, Popconfirm, Table, Tooltip } from 'antd';
 import Column from 'antd/es/table/Column';
 import { TableRowSelection } from 'antd/es/table/interface';
@@ -97,6 +97,7 @@ const ItemTable: React.FC = () => {
 
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [modalMode, setModalMode] = useState<ModalType>(ModalType.Create);
+  const [isDiscount, setIsDiscount] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string>();
 
   // The server pushes each change of its LLM queue, so the button re-enables
@@ -196,7 +197,8 @@ const ItemTable: React.FC = () => {
     toggleCheckbox();
   };
 
-  const openModal = (mode: ModalType, id?: string) => {
+  const openModal = (mode: ModalType, isDiscount: boolean, id?: string) => {
+    setIsDiscount(isDiscount);
     setModalMode(mode);
     setIsModalVisible(true);
     setSelectedItemId(id);
@@ -350,7 +352,7 @@ const ItemTable: React.FC = () => {
               onRow={(record) => {
                 return {
                   onClick: () => {
-                    openModal(ModalType.Edit, record.id);
+                    openModal(ModalType.Edit, record.price < 0, record.id);
                   },
                 };
               }}
@@ -414,9 +416,17 @@ const ItemTable: React.FC = () => {
           type="dashed"
           size="large"
           icon={<PlusOutlined />}
-          onClick={() => openModal(ModalType.Create)}
+          onClick={() => openModal(ModalType.Create, false)}
         >
           {t('home.itemList.button.add')}
+        </Button>
+        <Button
+          type="dashed"
+          size="large"
+          icon={<TagOutlined />}
+          onClick={() => openModal(ModalType.Create, true)}
+        >
+          {t('home.itemList.button.addDiscount')}
         </Button>
         {(turnstileStatus === 'verifying' ||
           turnstileStatus === 'interactive') && (
@@ -462,6 +472,7 @@ const ItemTable: React.FC = () => {
       <TurnstileContainer ref={turnstileRef} $isVisible={isTurnstileVisible} />
       <ItemListModal
         mode={modalMode}
+        isDiscount={isDiscount}
         isOpen={isModalVisible}
         itemId={selectedItemId}
         onClose={closeModal}

@@ -32,6 +32,7 @@
     "itemList": {
       "button": {
         "add": "Add item",
+        "addDiscount": "Add Discount",
         "addFromBill": "Add from bill",
         "beta": "Beta",
         "deleteAll": "Delete all items",
@@ -61,7 +62,10 @@
           "nameError": "Please input item name",
           "price": "Unit Price",
           "priceError": "Please input item price",
-          "priceTip": "Can be negative value e.g. discount",
+          "discountName": "Discount name",
+          "discountNameError": "Please input discount name",
+          "discountPrice": "Discount amount",
+          "discountPriceError": "Please input discount amount",
           "quantity": "Quantity",
           "quantityError": "Please input item quantity",
           "isService": "Calculate Service Charge for this item",
@@ -69,7 +73,9 @@
         },
         "title": {
           "add": "Add new item",
-          "edit": "Edit item"
+          "edit": "Edit item",
+          "addDiscount": "Add discount",
+          "editDiscount": "Edit discount"
         }
       },
       "popup": {

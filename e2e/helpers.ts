@@ -2,6 +2,7 @@ import { expect, Locator, Page } from '@playwright/test';
 
 export interface ItemInput {
   name: string;
+  /** For a negative price, addItem uses Add Discount and ignores quantity, service and VAT */
   price: number;
   quantity?: number;
   /** Service charge percentage. Leave it out to keep the checkbox unticked. */
@@ -42,6 +43,16 @@ export const addItem = async (page: Page, item: ItemInput) => {
 
 /** Add an item with the item table on the current page, without a tab */
 export const addItemHere = async (page: Page, item: ItemInput) => {
+  if (item.price < 0) {
+    await page.getByRole('button', { name: 'Add Discount' }).click();
+    const modal = page.getByRole('dialog', { name: 'Add discount' });
+    await modal.getByLabel('Discount name').fill(item.name);
+    await modal.getByLabel('Discount amount').fill(String(-item.price));
+    await modal.getByRole('button', { name: 'Save' }).click();
+    await expect(modal).toBeHidden();
+    return;
+  }
+
   await page.getByRole('button', { name: 'Add item' }).click();
   const modal = page.getByRole('dialog', { name: 'Add new item' });
   await modal.getByLabel('Item name').fill(item.name);

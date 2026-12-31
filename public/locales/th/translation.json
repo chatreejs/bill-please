@@ -32,6 +32,7 @@
     "itemList": {
       "button": {
         "add": "เพิ่มรายการ",
+        "addDiscount": "เพิ่มส่วนลด",
         "addFromBill": "เพิ่มรายการจากบิล",
         "beta": "Beta",
         "deleteAll": "ลบรายการทั้งหมด",
@@ -60,7 +61,10 @@
           "nameError": "กรุณาใส่ชื่อรายการ",
           "price": "ราคาต่อหน่วย",
           "priceError": "กรุณาใส่ราคาสินค้า",
-          "priceTip": "สามารถใส่ค่าติดลบได้ เช่น ส่วนลด",
+          "discountName": "ชื่อส่วนลด",
+          "discountNameError": "กรุณาใส่ชื่อส่วนลด",
+          "discountPrice": "จำนวนเงินส่วนลด",
+          "discountPriceError": "กรุณาใส่จำนวนเงินส่วนลด",
           "quantity": "จำนวน",
           "quantityError": "กรุณาใส่จำนวน",
           "isService": "คำนวณค่าบริการสำหรับรายการนี้",
@@ -68,7 +72,9 @@
         },
         "title": {
           "add": "เพิ่มรายการใหม่",
-          "edit": "แก้ไขรายการ"
+          "edit": "แก้ไขรายการ",
+          "addDiscount": "เพิ่มส่วนลด",
+          "editDiscount": "แก้ไขส่วนลด"
         }
       },
       "popup": {
